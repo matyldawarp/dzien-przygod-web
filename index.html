@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dzień Przygód">
+<title>Dzień Przygód</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; overscroll-behavior: none; }
+  canvas {
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  }
+  #error { position: fixed; inset: 0; display: grid; place-items: center; color: #fff; font: 20px system-ui, sans-serif; }
+  #error[hidden] { display: none; }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Dzień Przygód"></canvas>
+<p id="error" role="alert" hidden>Nie udało się uruchomić gry. Odśwież stronę.</p>
+<script src="rive.js"></script>
+<script>
+  const { Rive, Layout, Fit, Alignment, RuntimeLoader } = window.rive;
+  RuntimeLoader.setWasmUrl('rive.wasm');
+  RuntimeLoader.setWasmFallbackUrl('rive_fallback.wasm');
+
+  const game = new Rive({
+    src: 'game.riv',
+    canvas: document.getElementById('game'),
+    artboard: 'Kitchen',
+    stateMachine: 'Kitchen Machine',
+    autoplay: true,
+    autoBind: true,
+    enableMultiTouch: true,
+    // The game scales the room itself, so the artboard takes the screen's size.
+    layout: new Layout({ fit: Fit.Layout, alignment: Alignment.Center }),
+    onLoad: () => game.resizeDrawingSurfaceToCanvas(),
+    onLoadError: (event) => {
+      console.error('Rive load error', event);
+      document.getElementById('error').hidden = false;
+    },
+  });
+  window.addEventListener('resize', () => game.resizeDrawingSurfaceToCanvas());
+</script>
+</body>
+</html>
